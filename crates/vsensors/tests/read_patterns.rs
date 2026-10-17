@@ -271,7 +271,7 @@ fn single_byte_reads_across_a_sample_update_can_tear() {
     // Documented, hardware-like behavior: separate transactions may see
     // different samples, so reading the high and low byte of one axis in two
     // transactions can combine bytes from two samples. Drivers must use a
-    // burst read for multi-byte values (Register Map §4.17-4.19).
+    // burst read for multi-byte values (Register Map rev. 4.0, §4.17-4.19).
     let clock = SimClock::new();
     let imu = RefCell::new(Mpu6050::new(from_fn(|t: SimInstant| {
         ramp_imu((t.as_nanos() / MS) as u32)

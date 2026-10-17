@@ -6,7 +6,7 @@
 //!
 //! | Device | Feature | Status |
 //! |---|---|---|
-//! | [`Mpu6050`] | `mpu6050` (default) | basic model (M0) |
+//! | `Mpu6050` | `mpu6050` (default) | basic model (M0) |
 #![no_std]
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]

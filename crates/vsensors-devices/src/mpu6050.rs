@@ -1,7 +1,8 @@
 //! InvenSense MPU-6050 6-axis IMU (basic model).
 //!
 //! Register numbers and scale factors follow the MPU-6000/MPU-6050 Register
-//! Map and Descriptions (rev. 4.2) and Product Specification (rev. 3.4).
+//! Map and Descriptions (rev. 4.0) and Product Specification (rev. 3.1);
+//! section numbers in these docs refer to those revisions.
 //!
 //! # Modeled
 //! * Registers 0x00..=0x75 in a 128-byte register file with an

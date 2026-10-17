@@ -63,6 +63,9 @@ jobs:
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
       - run: cargo clippy --workspace --all-targets --no-default-features --locked -- -D warnings
       - run: cargo test --workspace --no-default-features --locked
+      - run: cargo doc --workspace --no-deps --no-default-features --locked
+        env:
+          RUSTDOCFLAGS: -D warnings
 
   no_std:
     runs-on: ubuntu-latest
