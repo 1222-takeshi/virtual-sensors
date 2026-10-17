@@ -107,7 +107,9 @@ the model chooses:
 - Data registers are refreshed from the stimulus at every START (including a
   REPEATED START), which is never during a burst. Separate single-byte transactions
   may therefore see different samples and tear, as on the real chip: use burst
-  reads for multi-byte values.
+  reads for multi-byte values. The refresh at a REPEATED START is not covered by
+  tests; M1 changes it to latch only at the first START of a transaction, as the
+  datasheet describes.
 
 **Data-ready is not modeled in M0.** `INT_STATUS` (0x3A) always reads 0, so
 `DATA_RDY_INT` never sets. A driver that polls `DATA_RDY` before reading data will

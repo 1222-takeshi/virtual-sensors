@@ -4,9 +4,11 @@
 //! The constant-input tests check that the read patterns agree. The
 //! time-varying tests below check *coherence*: every byte of one burst comes
 //! from a single sample, even when the physical input keeps changing between
-//! transactions, while separate single-byte transactions may mix samples (as
-//! on the real chip, which only updates its data registers while the serial
-//! interface is idle).
+//! transactions, while separate single-byte transactions may mix samples, as
+//! on the real chip. The model refreshes its data registers at the START of a
+//! transaction, never during a burst (see the `vsensors_devices::mpu6050`
+//! docs). Refresh at a REPEATED START is deliberately not tested: it changes
+//! in M1.
 
 use core::cell::{Cell, RefCell};
 

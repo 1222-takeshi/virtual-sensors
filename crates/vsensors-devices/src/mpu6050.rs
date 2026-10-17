@@ -30,7 +30,9 @@
 //!   storage that resets to 0.
 //! * Data registers are refreshed at every START, including a REPEATED START.
 //!   Separate single-byte transactions can therefore see different samples
-//!   and tear, as on the real chip.
+//!   and tear, as on the real chip. The refresh at a REPEATED START is not
+//!   covered by tests; M1 changes it to latch only at the first START, as the
+//!   datasheet describes.
 //!
 //! # Not modeled yet (planned for M1+)
 //! Sample-rate / DLPF timing on the virtual clock, `INT_STATUS` data-ready
