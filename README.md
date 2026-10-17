@@ -1,9 +1,116 @@
 # vsensors — virtual sensors for embedded-hal
 
-Register-level, behavior-accurate models of real sensors, so you can test embedded-hal 1.0 drivers and firmware logic on your laptop — no hardware required.
+**Test your embedded Rust drivers against sensors that behave like the real chips — in `cargo test`, with no hardware attached.**
 
-Work in progress.
+> Register-level, behavior-accurate models of real sensors, so you can test embedded-hal 1.0 drivers and firmware logic on your laptop — no hardware required.
+
+`vsensors` provides a virtual I²C bus that implements `embedded_hal::i2c::I2c` (1.0),
+and device models that answer at the register level the way the datasheet says they
+do: auto-incrementing register pointers kept across STOP, read-only and config
+registers, sleep/reset behavior.
+
+You feed them **physical quantities** — acceleration in m/s², angular rate in °/s or
+rad/s, temperature in °C, a tilt angle, or a function of virtual time — and they
+produce the raw register values your driver reads.
+
+| Tool | What it checks |
+|---|---|
+| [`embedded-hal-mock`](https://github.com/rust-embedded/embedded-hal-mock) | that your driver issues an exact, scripted sequence of bus transactions |
+| [Renode](https://renode.io/) | your whole firmware binary on an emulated SoC |
+| **vsensors** | that your driver gets the right answers from a device that *behaves* like the real one, however it chooses to talk to it |
+
+With a scripted mock, switching a driver from one 14-byte burst to three 2-byte reads
+breaks the test even though both are correct. With `vsensors` the device keeps state,
+so both just work. Renode is the right tool for whole-firmware integration tests;
+`vsensors` is a light, dependency-free crate for host-side unit and driver tests.
+
+## Example
+
+```rust
+use core::cell::RefCell;
+use embedded_hal::i2c::I2c;
+use vsensors::prelude::*;
+
+// A virtual MPU6050, tilted 30° about its Y axis.
+let imu = RefCell::new(Mpu6050::with_imu(Imu::tilted_deg(30.0)));
+let mut bus = VirtualI2cBus::new().with_device(Mpu6050::DEFAULT_ADDRESS, &imu);
+// `bus` implements embedded_hal::i2c::I2c — hand it to any driver.
+
+bus.write(0x68, &[0x6B, 0x00]).unwrap();           // PWR_MGMT_1: wake up
+let mut raw = [0u8; 6];
+bus.write_read(0x68, &[0x3B], &mut raw).unwrap();  // ACCEL_XOUT_H.., 6-byte burst
+let ax = i16::from_be_bytes([raw[0], raw[1]]);
+assert_eq!(ax, 8192);                               // sin(30°) g at ±2 g (16384 LSB/g)
+
+// Change the physics while the driver keeps the bus.
+imu.borrow_mut().set_imu(Imu::tilted_deg(0.0));
+```
+
+Run the tilt demo, which reads the virtual sensor at several angles through a small
+driver written only against `embedded_hal::i2c::I2c`:
+
+```console
+$ cargo run --example tilt
+set tilt  -> measured tilt
+    0.0°  ->    0.00°
+   15.0°  ->   15.00°
+   ...
+ok: measured tilt matches within 0.1°
+```
+
+Third-party drivers work unmodified: the test suite drives the virtual MPU6050 with
+[`mpu6050-dmp`](https://crates.io/crates/mpu6050-dmp) (accel, gyro, temperature,
+14-byte `motion6`, full-scale change, soft reset with a virtual 200 ms delay).
+
+## Crates
+
+| Crate | Contents | `no_std` |
+|---|---|---|
+| `vsensors-core` | `VirtualI2cBus`, `I2cTarget` trait, `RegisterFile`, `SimClock` / `VirtualDelay`, units | yes |
+| `vsensors-stimulus` | `Stimulus` trait, `Constant`, `from_fn` | yes |
+| `vsensors-devices` | device models (feature per device) | yes |
+| `vsensors` | facade re-exporting all of the above, `prelude` | yes |
+
+### Writing a device model
+
+Implement `I2cTarget`; the bus handles the embedded-hal transaction contract
+(START, segments of same-kind operations, REPEATED START on direction change, STOP,
+address NACK for absent devices) and calls your hooks in bus order. `RegisterFile`
+gives you the usual "first byte selects the register, then auto-increment" behavior
+with per-register access rules (read-write, read-only, write-1-to-clear,
+clear-on-read).
+
+## Device fidelity
+
+### MPU6050 (`mpu6050` feature, default)
+
+| Modeled | Not yet modeled |
+|---|---|
+| Register file 0x00–0x75, pointer auto-increment across any start/length, kept across STOP | Sample-rate / DLPF timing on the virtual clock |
+| `WHO_AM_I` = 0x68, read-only data registers | `INT_STATUS` data-ready, interrupts |
+| `PWR_MGMT_1`: power-on SLEEP (0x40), data frozen while asleep, `DEVICE_RESET` | FIFO, DMP, self-test |
+| `ACCEL_CONFIG` ±2/4/8/16 g, `GYRO_CONFIG` ±250/500/1000/2000 °/s scales | Noise, bias, `PWR_MGMT_2` standby axes |
+| Temperature `(T − 36.53) × 340`; rounding and `i16` saturation | Auxiliary I²C master |
+| One coherent sample per transaction (refreshed at START) | |
+
+## Status
+
+Early (pre-0.1, not yet on crates.io). Planned next: BME280, fault injection
+(NACK, corrupted bytes, wrong chip ID), data-ready timing on the virtual clock,
+conformance tests against more third-party drivers, CSV and ROS 2 bag (MCAP)
+stimulus.
 
 ## License
 
-Licensed under either of Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE)) or MIT license ([LICENSE-MIT](LICENSE-MIT)) at your option.
+Licensed under either of
+
+- Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE) or <http://www.apache.org/licenses/LICENSE-2.0>)
+- MIT license ([LICENSE-MIT](LICENSE-MIT) or <http://opensource.org/licenses/MIT>)
+
+at your option.
+
+### Contribution
+
+Unless you explicitly state otherwise, any contribution intentionally submitted
+for inclusion in the work by you, as defined in the Apache-2.0 license, shall be
+dual licensed as above, without any additional terms or conditions.

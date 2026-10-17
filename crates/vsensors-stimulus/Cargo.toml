@@ -1,0 +1,13 @@
+[package]
+name = "vsensors-stimulus"
+description = "Physical-quantity sources (constant, function of virtual time) that drive vsensors device models."
+readme = "../../README.md"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+vsensors-core.workspace = true

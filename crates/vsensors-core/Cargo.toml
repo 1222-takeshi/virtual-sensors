@@ -1,0 +1,14 @@
+[package]
+name = "vsensors-core"
+description = "Core of vsensors: a virtual embedded-hal 1.0 I2C bus, device-model trait, register file and virtual clock (no_std)."
+readme = "../../README.md"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+embedded-hal.workspace = true
+libm.workspace = true

@@ -1,0 +1,21 @@
+[package]
+name = "vsensors-devices"
+description = "Register-level, behavior-accurate sensor models (MPU6050, ...) for the vsensors virtual I2C bus."
+readme = "../../README.md"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[features]
+default = ["mpu6050"]
+mpu6050 = []
+
+[dependencies]
+vsensors-core.workspace = true
+vsensors-stimulus.workspace = true
+
+[dev-dependencies]
+embedded-hal.workspace = true
