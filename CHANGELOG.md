@@ -17,4 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   temperature, physical-value inputs).
 - `tilt` example, bus-contract tests, read-pattern acceptance tests, and a
   conformance test with the third-party `mpu6050-dmp` driver.
-- CI: fmt, clippy, tests, docs, `no_std` build for `thumbv6m-none-eabi`.
+- Read-pattern tests with a time-varying stimulus (burst coherence, single-byte
+  tearing across a sample update).
+- MSRV: `rust-version = "1.81"`.
+- CI: fmt, clippy, tests, docs, `no_std` build for `thumbv6m-none-eabi`,
+  `--no-default-features`, MSRV; `--locked` builds and SHA-pinned actions.

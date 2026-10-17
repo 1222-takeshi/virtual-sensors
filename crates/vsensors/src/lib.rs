@@ -5,6 +5,7 @@
 //! required.
 //!
 //! ```
+//! # #[cfg(feature = "mpu6050")] {
 //! use core::cell::RefCell;
 //! use vsensors::{bus::VirtualI2cBus, devices::Mpu6050, units::Imu};
 //!
@@ -13,6 +14,7 @@
 //! // `bus` implements embedded_hal::i2c::I2c — hand it to any driver.
 //! # use embedded_hal::i2c::I2c;
 //! # bus.write(0x68, &[0x6B, 0]).unwrap();
+//! # }
 //! ```
 //!
 //! This crate re-exports [`vsensors_core`], [`vsensors_devices`] and
@@ -30,8 +32,9 @@ pub mod bus {
     pub use vsensors_core::bus::*;
 }
 
-/// Device models.
+/// Device models (one Cargo feature per device).
 pub mod devices {
+    #[cfg(feature = "mpu6050")]
     pub use vsensors_devices::*;
 }
 
@@ -52,6 +55,6 @@ pub mod prelude {
 }
 
 /// Compiles and runs the code blocks of the repository README as doctests.
-#[cfg(doctest)]
+#[cfg(all(doctest, feature = "mpu6050"))]
 #[doc = include_str!("../../../README.md")]
 pub struct ReadmeDoctests;

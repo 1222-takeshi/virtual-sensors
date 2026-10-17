@@ -4,8 +4,8 @@
 //! Map and Descriptions (rev. 4.2) and Product Specification (rev. 3.4).
 //!
 //! # Modeled
-//! * Register file of 0x00..=0x75 with an auto-incrementing pointer that is
-//!   kept across STOP, so any start register / burst length works
+//! * Registers 0x00..=0x75 in a 128-byte register file with an
+//!   auto-incrementing pointer, so any start register / burst length works
 //!   (6-byte accel burst, 14-byte accel+temp+gyro burst, single bytes, ...).
 //! * `WHO_AM_I` (0x75) reads `0x68`; data registers and `WHO_AM_I` are
 //!   read-only.
@@ -20,10 +20,23 @@
 //!   transaction addressed to the device (while awake), so all bytes of one
 //!   burst come from the same sample.
 //!
+//! # Model assumptions
+//! The Product Specification (rev. 3.1, §9.3) does not specify these; the
+//! model chooses:
+//! * The register pointer is kept across STOP (write the register address,
+//!   STOP, then read in a separate transaction).
+//! * The pointer wraps from 0x7F to 0x00 at the end of the 128-byte register
+//!   file. Registers the datasheet does not define are plain read/write
+//!   storage that resets to 0.
+//! * Data registers are refreshed at every START, including a REPEATED START.
+//!   Separate single-byte transactions can therefore see different samples
+//!   and tear, as on the real chip.
+//!
 //! # Not modeled yet (planned for M1+)
-//! Sample-rate / DLPF timing on the virtual clock, `INT_STATUS` data-ready,
-//! FIFO, DMP, self-test, noise and bias, `PWR_MGMT_2` standby axes, clock
-//! source selection, auxiliary I²C master.
+//! Sample-rate / DLPF timing on the virtual clock, `INT_STATUS` data-ready
+//! (`INT_STATUS` always reads 0, so a driver that polls `DATA_RDY` will wait
+//! forever), FIFO, DMP, self-test, noise and bias, `PWR_MGMT_2` standby axes,
+//! clock source selection, auxiliary I²C master.
 
 use vsensors_core::register::{Access, RegisterFile};
 use vsensors_core::target::{Ack, Direction, I2cTarget, TargetError};
@@ -86,6 +99,7 @@ const GYRO_LSB_PER_DPS: [f32; 4] = [131.0, 65.5, 32.8, 16.4];
 /// ```
 #[derive(Clone, Debug)]
 pub struct Mpu6050<S = Constant<Imu>> {
+    /// 0x00..=0x7F; the pointer wraps 0x7F -> 0x00 (model assumption).
     regs: RegisterFile<128>,
     stimulus: S,
     last_sample: Option<Imu>,

@@ -5,9 +5,10 @@
 > Register-level, behavior-accurate models of real sensors, so you can test embedded-hal 1.0 drivers and firmware logic on your laptop — no hardware required.
 
 `vsensors` provides a virtual I²C bus that implements `embedded_hal::i2c::I2c` (1.0),
-and device models that answer at the register level the way the datasheet says they
-do: auto-incrementing register pointers kept across STOP, read-only and config
-registers, sleep/reset behavior.
+and device models that answer at the register level like the real chips:
+auto-incrementing register pointers, read-only and config registers, sleep/reset
+behavior. Where a datasheet leaves bus behavior unspecified, each model documents the
+assumption it makes (see [Device fidelity](#device-fidelity)).
 
 You feed them **physical quantities** — acceleration in m/s², angular rate in °/s or
 rad/s, temperature in °C, a tilt angle, or a function of virtual time — and they
@@ -22,7 +23,8 @@ produce the raw register values your driver reads.
 With a scripted mock, switching a driver from one 14-byte burst to three 2-byte reads
 breaks the test even though both are correct. With `vsensors` the device keeps state,
 so both just work. Renode is the right tool for whole-firmware integration tests;
-`vsensors` is a light, dependency-free crate for host-side unit and driver tests.
+`vsensors` is a light crate for host-side unit and driver tests, with only two
+external dependencies (`embedded-hal` and `libm`).
 
 ## Example
 
@@ -86,12 +88,30 @@ clear-on-read).
 
 | Modeled | Not yet modeled |
 |---|---|
-| Register file 0x00–0x75, pointer auto-increment across any start/length, kept across STOP | Sample-rate / DLPF timing on the virtual clock |
-| `WHO_AM_I` = 0x68, read-only data registers | `INT_STATUS` data-ready, interrupts |
+| Registers 0x00–0x75 (128-byte register file), pointer auto-increment from any start register and length (see assumptions below) | Sample-rate / DLPF timing on the virtual clock |
+| `WHO_AM_I` = 0x68, read-only data registers | `INT_STATUS` data-ready (always 0, see below), interrupts |
 | `PWR_MGMT_1`: power-on SLEEP (0x40), data frozen while asleep, `DEVICE_RESET` | FIFO, DMP, self-test |
 | `ACCEL_CONFIG` ±2/4/8/16 g, `GYRO_CONFIG` ±250/500/1000/2000 °/s scales | Noise, bias, `PWR_MGMT_2` standby axes |
 | Temperature `(T − 36.53) × 340`; rounding and `i16` saturation | Auxiliary I²C master |
 | One coherent sample per transaction (refreshed at START) | |
+
+**Model assumptions.** The MPU-6050 Product Specification (rev. 3.1, §9.3) describes
+burst reads and writes within one transaction but does not specify the following;
+the model chooses:
+
+- The register pointer is kept across STOP, so a write of the register address
+  followed by a separate read transaction reads from that address.
+- The pointer wraps from 0x7F to 0x00 after the last register of the 128-byte
+  register file. Registers the datasheet does not define (inside 0x00–0x7F) are
+  plain read/write storage that resets to 0.
+- Data registers are refreshed from the stimulus at every START (including a
+  REPEATED START), which is never during a burst. Separate single-byte transactions
+  may therefore see different samples and tear, as on the real chip: use burst
+  reads for multi-byte values.
+
+**Data-ready is not modeled in M0.** `INT_STATUS` (0x3A) always reads 0, so
+`DATA_RDY_INT` never sets. A driver that polls `DATA_RDY` before reading data will
+wait forever on this model. Data-ready timing on the virtual clock is planned for M1.
 
 ## Status
 

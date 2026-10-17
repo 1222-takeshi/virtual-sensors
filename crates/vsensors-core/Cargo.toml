@@ -4,6 +4,7 @@ description = "Core of vsensors: a virtual embedded-hal 1.0 I2C bus, device-mode
 readme = "../../README.md"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 keywords.workspace = true

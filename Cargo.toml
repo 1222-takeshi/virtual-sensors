@@ -10,6 +10,8 @@ members = [
 [workspace.package]
 version = "0.0.1"
 edition = "2021"
+# `core::error::Error` (used by vsensors-core) is stable since 1.81.
+rust-version = "1.81"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/1222-takeshi/virtual-sensors"
 keywords = ["embedded-hal", "i2c", "simulation", "testing", "sensors"]
