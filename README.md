@@ -115,6 +115,15 @@ the model chooses:
 `DATA_RDY_INT` never sets. A driver that polls `DATA_RDY` before reading data will
 wait forever on this model. Data-ready timing on the virtual clock is planned for M1.
 
+## Minimum supported Rust version
+
+The libraries need Rust **1.81** or newer (`rust-version` in `Cargo.toml`; they use
+`core::error::Error`). Running the full test suite needs **1.83**, because the
+dev-dependency [`mpu6050-dmp`](https://crates.io/crates/mpu6050-dmp) uses newer const
+features. The CI `msrv` job therefore builds the workspace on 1.81 and tests only the
+library crates (`vsensors-core`, `vsensors-stimulus`, `vsensors-devices`); the full
+suite runs on stable.
+
 ## Status
 
 Early (pre-0.1, not yet on crates.io). Planned next: BME280, fault injection
