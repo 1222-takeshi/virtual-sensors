@@ -1,0 +1,25 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/vsensors-core",
+    "crates/vsensors-stimulus",
+    "crates/vsensors-devices",
+    "crates/vsensors",
+]
+
+[workspace.package]
+version = "0.0.1"
+edition = "2021"
+# `core::error::Error` (used by vsensors-core) is stable since 1.81.
+rust-version = "1.81"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/1222-takeshi/virtual-sensors"
+keywords = ["embedded-hal", "i2c", "simulation", "testing", "sensors"]
+categories = ["embedded", "no-std", "development-tools::testing", "simulation"]
+
+[workspace.dependencies]
+embedded-hal = "1.0"
+libm = "0.2"
+vsensors-core = { path = "crates/vsensors-core", version = "0.0.1" }
+vsensors-stimulus = { path = "crates/vsensors-stimulus", version = "0.0.1" }
+vsensors-devices = { path = "crates/vsensors-devices", version = "0.0.1", default-features = false }

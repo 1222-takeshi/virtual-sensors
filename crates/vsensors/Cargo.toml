@@ -1,0 +1,36 @@
+[package]
+name = "vsensors"
+description = "Virtual sensors for embedded-hal 1.0: register-level device models on a virtual I2C bus, driven by physical quantities. Test drivers with no hardware."
+readme = "../../README.md"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[features]
+default = ["mpu6050"]
+mpu6050 = ["vsensors-devices/mpu6050"]
+
+[dependencies]
+embedded-hal.workspace = true
+vsensors-core.workspace = true
+vsensors-stimulus.workspace = true
+vsensors-devices.workspace = true
+
+[dev-dependencies]
+mpu6050-dmp = "0.6"
+
+[[example]]
+name = "tilt"
+required-features = ["mpu6050"]
+
+[[test]]
+name = "read_patterns"
+required-features = ["mpu6050"]
+
+[[test]]
+name = "third_party_mpu6050_dmp"
+required-features = ["mpu6050"]
