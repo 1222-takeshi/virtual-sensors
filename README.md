@@ -117,12 +117,18 @@ wait forever on this model. Data-ready timing on the virtual clock is planned fo
 
 ## Minimum supported Rust version
 
-The libraries need Rust **1.81** or newer (`rust-version` in `Cargo.toml`; they use
-`core::error::Error`). Running the full test suite needs **1.83**, because the
-dev-dependency [`mpu6050-dmp`](https://crates.io/crates/mpu6050-dmp) uses newer const
-features. The CI `msrv` job therefore builds the workspace on 1.81 and tests only the
-library crates (`vsensors-core`, `vsensors-stimulus`, `vsensors-devices`); the full
-suite runs on stable.
+All four crates (the three library crates `vsensors-core`, `vsensors-stimulus` and
+`vsensors-devices`, and the `vsensors` facade) need Rust **1.81** or newer
+(`rust-version` in `Cargo.toml`). The floor comes from `vsensors-core`, the only crate
+that uses `core::error::Error`.
+
+Running the full test suite needs **1.83**. The `vsensors` facade's tests use the
+dev-dependency [`mpu6050-dmp`](https://crates.io/crates/mpu6050-dmp) 0.6.1, which needs
+floating-point arithmetic in `const fn` (stable since 1.82) and `&mut` in `const fn`
+(stable since 1.83). It declares no `rust-version`, so 1.83 was found by trying it.
+
+The CI `msrv` job therefore builds all four crates on 1.81 and runs the tests of the
+three library crates only; the `vsensors` facade's tests run on stable.
 
 ## Status
 
