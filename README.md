@@ -1,5 +1,7 @@
 # vsensors — virtual sensors for embedded-hal
 
+Japanese: [docs/README.ja.md](docs/README.ja.md)
+
 **Test your embedded Rust drivers against sensors that behave like the real chips — in `cargo test`, with no hardware attached.**
 
 > Register-level, behavior-accurate models of real sensors, so you can test embedded-hal 1.0 drivers and firmware logic on your laptop — no hardware required.
